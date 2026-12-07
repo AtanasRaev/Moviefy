@@ -1,0 +1,54 @@
+# Profile used by all Spring-context tests (@ActiveProfiles("test")).
+# The datasource and TMDB url are injected at runtime by Testcontainers / WireMock.
+spring:
+  mail:
+    host: localhost
+    port: 3025
+    username: ""
+    password: ""
+  data:
+    redis:
+      url: redis://localhost:6379
+
+moviefy:
+  frontend:
+    url: http://localhost:5173
+  logo:
+    url: http://localhost/logo.png
+  admin:
+    emails: admin@test.local
+  rate-limit:
+    general:
+      auth-user: 10000
+      anon-ip: 10000
+    auth:
+      login:
+        per-ip: 1000
+        per-email: 1000
+      register:
+        per-ip: 1000
+        per-email: 1000
+      password-reset:
+        per-ip: 1000
+        per-email: 1000
+
+mail:
+  from: no-reply@test.local
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false
+
+tmdb:
+  api:
+    key: test-key
+    url: http://localhost:0
+
+# Production schema + a small deterministic test catalogue
+spring.flyway.locations: classpath:db/migration,classpath:db/testdata
+# Real connection details come from the Testcontainers @ServiceConnection
+spring.datasource.url: jdbc:postgresql://overridden-by-testcontainers/db
+spring.datasource.username: test
+spring.datasource.password: test

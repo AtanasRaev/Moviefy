@@ -2,6 +2,7 @@ plugins {
     id 'org.springframework.boot' version '3.2.5'
     id 'io.spring.dependency-management' version '1.1.4'
     id 'java'
+    id 'jacoco'
 }
 
 group = 'com.moviefy'
@@ -9,13 +10,16 @@ version = '0.0.1-SNAPSHOT'
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
 repositories {
     mavenCentral()
 }
+
+// Testcontainers >= 1.21.4 is required for Docker Engine 29+ (min API 1.44)
+ext['testcontainers.version'] = '1.21.4'
 
 configurations {
     configureEach {
@@ -40,7 +44,37 @@ dependencies {
     implementation 'org.flywaydb:flyway-core'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation 'org.mockito:mockito-junit-jupiter:4.8.0'
     testImplementation 'com.maciejwalkowiak.spring:wiremock-spring-boot:2.1.2'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:postgresql'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required = true
+        html.required = true
+    }
+    // DTOs, entities and config classes carry no logic - keep them out of the coverage figure
+    afterEvaluate {
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, exclude: [
+                    'com/moviefy/database/model/**',
+                    'com/moviefy/MoviefyApplication*',
+                    'com/moviefy/utils/Ansi*'
+            ])
+        }))
+    }
 }

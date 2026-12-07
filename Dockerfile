@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- Build stage ----------
-FROM gradle:8.10-jdk17-alpine AS build
+FROM gradle:8.10-jdk21-alpine AS build
 WORKDIR /app
 
 # Copy wrapper and build files first to leverage cache
@@ -20,7 +20,7 @@ COPY src src
 RUN ./gradlew --no-daemon clean bootJar -x test
 
 # ---------- Runtime stage ----------
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 RUN addgroup -S spring && adduser -S spring -G spring
 USER spring
