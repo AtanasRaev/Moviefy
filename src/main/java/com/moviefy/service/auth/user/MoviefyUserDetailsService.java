@@ -17,7 +17,7 @@ public class MoviefyUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        AppUser user = this.userRepository.findByEmail(email)
+        AppUser user = this.userRepository.findByEmail(email == null ? null : email.trim().toLowerCase())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         return User

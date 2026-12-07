@@ -46,7 +46,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public void register(RegisterUserDTO dto) {
-        String email = dto.getEmail().trim().toLowerCase();
+        String email = normalizeEmail(dto.getEmail());
 
         if (this.userRepository.existsByEmail(email)) {
             throw new EmailAlreadyTakenException(
@@ -114,7 +114,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void requestPasswordReset(PasswordResetRequestDTO passwordResetRequestDTO) {
-        Optional<AppUser> byEmail = this.userRepository.findByEmail(passwordResetRequestDTO.getEmail());
+        Optional<AppUser> byEmail = this.userRepository.findByEmail(normalizeEmail(passwordResetRequestDTO.getEmail()));
 
         if (byEmail.isEmpty()) {
             return;
@@ -143,6 +143,11 @@ public class AuthServiceImpl implements AuthService {
     @Transactional(readOnly = true)
     public void checkPasswordResetToken(PasswordResetTokenCheckDTO passwordResetTokenCheckDTO) {
         validateToken(passwordResetTokenCheckDTO.getToken());
+    }
+
+    /** E-mails are stored lower-cased; every lookup must use the same form. */
+    static String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase();
     }
 
     private static String normalizeName(String s) {

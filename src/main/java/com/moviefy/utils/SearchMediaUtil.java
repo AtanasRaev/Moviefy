@@ -1,5 +1,8 @@
 package com.moviefy.utils;
 
+import java.net.URI;
+import org.springframework.web.util.UriComponentsBuilder;
+
 import com.moviefy.config.ApiConfig;
 import com.moviefy.database.model.dto.apiDto.mediaDto.MediaApiDTO;
 import com.moviefy.database.model.dto.apiDto.SearchResponseApiDTO;
@@ -136,9 +139,17 @@ public class SearchMediaUtil {
 
 
     private SearchResponseApiDTO searchQueryApi(String query) {
-        String url = String.format(this.apiConfig.getUrl()
-                        + "/search/multi?api_key=%s&page=1&query=%s",
-                this.apiConfig.getKey(), query);
+        // Build with UriComponentsBuilder so that characters such as '&', '#', '+' in the
+        // user's query are percent-encoded instead of splitting the query string.
+        URI url = UriComponentsBuilder
+                .fromHttpUrl(this.apiConfig.getUrl())
+                .path("/search/multi")
+                .queryParam("api_key", this.apiConfig.getKey())
+                .queryParam("page", 1)
+                .queryParam("query", query)
+                .build()
+                .encode()
+                .toUri();
 
         try {
             return this.restClient

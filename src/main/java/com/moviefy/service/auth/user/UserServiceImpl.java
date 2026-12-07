@@ -81,6 +81,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void addMovie(String email, long movieId) {
         long userId = requireUserId(email);
+        if (!this.movieRepository.existsById(movieId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found");
+        }
         int inserted = this.userRepository.addMovie(userId, movieId);
         if (inserted == 1) {
             ensureCounterUpdated(this.movieRepository.incrementFavouriteCount(movieId), "movie", movieId);
@@ -101,6 +104,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void addSeries(String email, long tvId) {
         long userId = requireUserId(email);
+        if (!this.tvSeriesRepository.existsById(tvId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tv series not found");
+        }
         int inserted = this.userRepository.addSeries(userId, tvId);
         if (inserted == 1) {
             ensureCounterUpdated(this.tvSeriesRepository.incrementFavouriteCount(tvId), "tv series", tvId);
