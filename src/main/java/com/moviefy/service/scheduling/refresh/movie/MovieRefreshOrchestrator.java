@@ -130,6 +130,9 @@ public class MovieRefreshOrchestrator {
                 boolean deleted = this.movieRefreshWorker.deleteMissingMovieByApiId(apiId);
                 if (deleted) {
                     deletedNotFound++;
+                    // reported as "changed" so that MediaRefreshService evicts the cached details,
+                    // trending and by-genre lists that may still contain the deleted title
+                    refreshedToday.add(apiId);
                     logger.warn(YELLOW + "Deleted movie apiId={} because TMDB returned 404" + RESET, apiId);
                 } else {
                     failed++;

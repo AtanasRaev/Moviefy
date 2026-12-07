@@ -25,8 +25,9 @@ public abstract class MediaMapper {
         media.setRefreshedAt(null);
         media.setFavouriteCount(0);
 
-        List<TrailerApiDTO> trailers = responseTrailer.getResults();
-        if (!trailers.isEmpty()) {
+        // the trailer is optional: a failed /videos call must not prevent the title from being stored
+        List<TrailerApiDTO> trailers = responseTrailer == null ? null : responseTrailer.getResults();
+        if (trailers != null && !trailers.isEmpty()) {
             TrailerApiDTO selectedTrailer = this.getTrailer(trailers);
             if (selectedTrailer != null) {
                 media.setTrailer(selectedTrailer.getKey());

@@ -1,5 +1,7 @@
 package com.moviefy.service.api.tvSeries;
 
+import org.springframework.web.client.HttpClientErrorException;
+
 import com.moviefy.config.ApiConfig;
 import com.moviefy.database.model.dto.apiDto.mediaDto.tvSeriesDto.EpisodesTvSeriesResponseDTO;
 import com.moviefy.database.model.dto.apiDto.mediaDto.tvSeriesDto.TvSeriesApiByIdResponseDTO;
@@ -66,6 +68,9 @@ public class TmdbTvEndpointServiceImpl implements TmdbTvEndpointService {
                     .uri(uri)
                     .retrieve()
                     .body(TvSeriesApiByIdResponseDTO.class);
+        } catch (HttpClientErrorException.NotFound e) {
+            // see TmdbMoviesEndpointServiceImpl#getMovieResponseById
+            throw e;
         } catch (Exception e) {
             logger.error("Error fetching TV series by ID. apiId={}. URL={}", apiId, uri, e);
             return null;

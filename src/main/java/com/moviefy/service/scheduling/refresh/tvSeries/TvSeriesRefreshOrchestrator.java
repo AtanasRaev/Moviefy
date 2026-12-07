@@ -136,6 +136,9 @@ public class TvSeriesRefreshOrchestrator {
                 boolean deleted = this.tvSeriesRefreshWorker.deleteMissingTvSeriesByApiId(apiId);
                 if (deleted) {
                     deletedNotFound++;
+                    // reported as "changed" so that MediaRefreshService evicts the cached details,
+                    // trending and by-genre lists that may still contain the deleted title
+                    refreshedToday.add(apiId);
                     logger.warn(YELLOW + "Deleted TV series apiId={} because TMDB returned 404" + RESET, apiId);
                 } else {
                     failed++;

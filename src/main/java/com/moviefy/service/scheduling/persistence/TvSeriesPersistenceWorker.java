@@ -1,5 +1,7 @@
 package com.moviefy.service.scheduling.persistence;
 
+import org.springframework.web.client.HttpClientErrorException;
+
 import com.moviefy.config.FetchMediaConfig;
 import com.moviefy.database.model.dto.apiDto.creditDto.CastApiDTO;
 import com.moviefy.database.model.dto.apiDto.mediaDto.TrailerResponseApiDTO;
@@ -74,7 +76,13 @@ public class TvSeriesPersistenceWorker {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public IngestEnum persistSeriesIfEligible(Long apiId) {
-        TvSeriesApiByIdResponseDTO responseById = this.tmdbTvEndpointService.getTvSeriesResponseById(apiId);
+        TvSeriesApiByIdResponseDTO responseById;
+        try {
+            responseById = this.tmdbTvEndpointService.getTvSeriesResponseById(apiId);
+        } catch (HttpClientErrorException.NotFound e) {
+            logger.debug(YELLOW + "Skip series with apiId {} — no longer exists on TMDB" + RESET, apiId);
+            return IngestEnum.INVALID;
+        }
         if (responseById == null || responseById.getType() == null) {
             logger.debug(YELLOW + "Skip series with apiId{} — missing details or type" + RESET, apiId);
             return IngestEnum.INVALID;

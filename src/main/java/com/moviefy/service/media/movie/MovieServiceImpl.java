@@ -1,5 +1,7 @@
 package com.moviefy.service.media.movie;
 
+import org.springframework.web.client.HttpClientErrorException;
+
 import com.moviefy.config.FetchMediaConfig;
 import com.moviefy.config.cache.CacheKeys;
 import com.moviefy.database.model.dto.apiDto.mediaDto.MediaApiDTO;
@@ -268,10 +270,16 @@ public class MovieServiceImpl implements MovieService {
             return MediaRefreshResult.notFoundLocal();
         }
 
-        MovieApiByIdResponseDTO movieResponseById = this.tmdbMoviesEndpointService.getMovieResponseById(apiId);
+        MovieApiByIdResponseDTO movieResponseById;
+        try {
+            movieResponseById = this.tmdbMoviesEndpointService.getMovieResponseById(apiId);
+        } catch (HttpClientErrorException.NotFound e) {
+            return MediaRefreshResult.notFoundExternal();
+        }
 
         if (movieResponseById == null) {
-            return MediaRefreshResult.notFoundExternal();
+            // TMDB unreachable / 5xx: the movie may well still exist, so report a gateway failure
+            return MediaRefreshResult.failed();
         }
 
         final LocalDateTime now = LocalDateTime.now();
@@ -409,7 +417,12 @@ public class MovieServiceImpl implements MovieService {
                     continue;
                 }
 
-                MovieApiByIdResponseDTO responseById = this.tmdbMoviesEndpointService.getMovieResponseById(dto.getId());
+                MovieApiByIdResponseDTO responseById;
+                try {
+                    responseById = this.tmdbMoviesEndpointService.getMovieResponseById(dto.getId());
+                } catch (HttpClientErrorException.NotFound e) {
+                    continue;
+                }
 
                 if (responseById == null || responseById.getRuntime() == null || responseById.getRuntime() < FetchMediaConfig.MIN_MOVIE_RUNTIME) {
                     continue;

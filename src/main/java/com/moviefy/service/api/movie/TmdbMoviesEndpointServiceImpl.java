@@ -1,5 +1,7 @@
 package com.moviefy.service.api.movie;
 
+import org.springframework.web.client.HttpClientErrorException;
+
 import com.moviefy.config.ApiConfig;
 import com.moviefy.database.model.dto.apiDto.mediaDto.movieDto.MovieApiByIdResponseDTO;
 import com.moviefy.database.model.dto.apiDto.mediaDto.movieDto.MovieResponseApiDTO;
@@ -64,6 +66,10 @@ public class TmdbMoviesEndpointServiceImpl implements TmdbMoviesEndpointService 
                     .uri(uri)
                     .retrieve()
                     .body(MovieApiByIdResponseDTO.class);
+        } catch (HttpClientErrorException.NotFound e) {
+            // 404 is a definitive answer ("the movie no longer exists on TMDB") and callers act on it
+            // (refresh deletes the movie), so it must not be confused with a transient failure.
+            throw e;
         } catch (Exception e) {
             logger.error("Error fetching movie by ID {}. URL={}", apiId, uri, e);
             return null;

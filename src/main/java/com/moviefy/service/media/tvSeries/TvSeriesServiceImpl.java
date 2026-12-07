@@ -1,5 +1,7 @@
 package com.moviefy.service.media.tvSeries;
 
+import org.springframework.web.client.HttpClientErrorException;
+
 import com.moviefy.config.FetchMediaConfig;
 import com.moviefy.config.cache.CacheKeys;
 import com.moviefy.database.model.dto.apiDto.creditDto.CastApiDTO;
@@ -302,10 +304,15 @@ public class TvSeriesServiceImpl implements TvSeriesService {
             return MediaRefreshResult.notFoundLocal();
         }
 
-        TvSeriesApiByIdResponseDTO tvSeriesResponseById = this.tmdbTvEndpointService.getTvSeriesResponseById(apiId);
+        TvSeriesApiByIdResponseDTO tvSeriesResponseById;
+        try {
+            tvSeriesResponseById = this.tmdbTvEndpointService.getTvSeriesResponseById(apiId);
+        } catch (HttpClientErrorException.NotFound e) {
+            return MediaRefreshResult.notFoundExternal();
+        }
 
         if (tvSeriesResponseById == null) {
-            return MediaRefreshResult.notFoundExternal();
+            return MediaRefreshResult.failed();
         }
 
         final LocalDateTime now = LocalDateTime.now();
@@ -424,7 +431,12 @@ public class TvSeriesServiceImpl implements TvSeriesService {
 //                    continue;
 //                }
 
-                TvSeriesApiByIdResponseDTO responseById = this.tmdbTvEndpointService.getTvSeriesResponseById(dto.getId());
+                TvSeriesApiByIdResponseDTO responseById;
+                try {
+                    responseById = this.tmdbTvEndpointService.getTvSeriesResponseById(dto.getId());
+                } catch (HttpClientErrorException.NotFound e) {
+                    continue;
+                }
 
                 if (responseById == null || responseById.getType() == null) {
                     continue;

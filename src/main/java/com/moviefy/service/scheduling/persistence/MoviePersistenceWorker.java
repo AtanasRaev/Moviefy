@@ -1,5 +1,7 @@
 package com.moviefy.service.scheduling.persistence;
 
+import org.springframework.web.client.HttpClientErrorException;
+
 import com.moviefy.config.FetchMediaConfig;
 import com.moviefy.database.model.dto.apiDto.mediaDto.MediaResponseCreditsDTO;
 import com.moviefy.database.model.dto.apiDto.mediaDto.TrailerResponseApiDTO;
@@ -75,7 +77,13 @@ public class MoviePersistenceWorker {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public IngestEnum persistMovieIfEligible(Long apiId) {
-        MovieApiByIdResponseDTO responseById = this.tmdbMoviesEndpointService.getMovieResponseById(apiId);
+        MovieApiByIdResponseDTO responseById;
+        try {
+            responseById = this.tmdbMoviesEndpointService.getMovieResponseById(apiId);
+        } catch (HttpClientErrorException.NotFound e) {
+            logger.debug(YELLOW + "Skip movie with apiId: {} — no longer exists on TMDB" + RESET, apiId);
+            return IngestEnum.INVALID;
+        }
 
         if (responseById == null || responseById.getRuntime() == null || responseById.getRuntime() < FetchMediaConfig.MIN_MOVIE_RUNTIME) {
             logger.debug(YELLOW + "Skip movie with apiId: {} — runtime invalid or details missing" + RESET, apiId);
