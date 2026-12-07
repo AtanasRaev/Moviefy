@@ -38,3 +38,7 @@ out/
 
 ### Environment Files ###
 .env
+
+# Local/prod env variants
+.env.*
+!.env.example

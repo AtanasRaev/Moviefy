@@ -55,9 +55,9 @@ spring:
     properties:
       mail:
         smtp:
-          auth: true
+          auth: ${MAIL_SMTP_AUTH:true}
           starttls:
-            enable: true
+            enable: ${MAIL_SMTP_STARTTLS:true}
 
 moviefy:
   frontend:
@@ -105,7 +105,7 @@ server:
       cookie:
         max-age: 7d
         http-only: true
-        secure: true
+        secure: ${COOKIE_SECURE:true}
 
 tmdb:
   api:
